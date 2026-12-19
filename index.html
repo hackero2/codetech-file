@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#352319">
+  <title>CaféShare — Share files beautifully</title>
+  <style>
+    :root{--espresso:#352319;--coffee:#513522;--mocha:#765238;--caramel:#bd895b;--cream:#f5eee5;--paper:#fffaf4;--muted:#927c69;--line:#e7d8c8}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f6efe6,#eadac8);color:var(--espresso);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .wrap{max-width:920px;margin:auto;padding:26px 18px 54px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+    .brand{display:flex;gap:11px;align-items:center;font-weight:850;font-size:23px;letter-spacing:-.7px}.cup{width:42px;height:42px;border-radius:14px;background:var(--espresso);color:#f7e9d8;display:grid;place-items:center;font-size:22px;box-shadow:0 7px 18px #35231930}
+    .pill{font-size:12px;color:var(--mocha);border:1px solid #d9c6b2;border-radius:99px;padding:8px 12px;background:#fff8}
+    .hero{text-align:center;margin:0 auto 28px;max-width:650px}.eyebrow{color:var(--mocha);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    h1{font-family:Georgia,serif;font-size:clamp(36px,7vw,58px);line-height:1.05;margin:12px 0;color:var(--espresso);letter-spacing:-1.8px}
+    .sub{color:#806d5b;font-size:16px;line-height:1.65;margin:0 auto;max-width:520px}
+    .panel{background:var(--paper);border:1px solid #eadbcb;border-radius:25px;padding:clamp(18px,4vw,32px);box-shadow:0 20px 55px #49301c16}
+    .drop{border:2px dashed #d5b99d;border-radius:19px;background:#fbf4eb;padding:34px 18px;text-align:center;transition:.2s}
+    .drop.over{background:#f3e5d4;border-color:var(--caramel)}.cloud{font-size:42px}.drop h2{font-size:20px;margin:10px 0 5px}.hint{font-size:13px;color:var(--muted);margin:0 0 18px}
+    button,.choose{border:0;border-radius:12px;background:var(--coffee);color:#fff8ef;padding:13px 20px;font-weight:750;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    button:disabled{opacity:.55;cursor:not-allowed}.choose:hover,button:hover{background:var(--espresso)}
+    input[type=file]{display:none}.selected{margin-top:16px;padding:13px 14px;border-radius:13px;background:#f3e9dd;display:none;text-align:left;font-size:13px;overflow-wrap:anywhere}
+    .progress-wrap{height:8px;background:#eee2d5;border-radius:99px;overflow:hidden;margin-top:13px;display:none}.progress{height:100%;width:0;background:linear-gradient(90deg,#9b6a43,#d2a16e);transition:width .2s}
+    .status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px;text-align:center}.result{display:none;margin-top:22px;padding:18px;border:1px solid #d9c4ad;border-radius:17px;background:#f8f0e7}
+    .result h3{margin:0 0 7px;font-size:17px}.linkrow{display:flex;gap:8px;margin-top:12px}.linkrow input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:#594432;font-size:12px}
+    .tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.tip{padding:15px;border-radius:15px;background:#f7efe6;border:1px solid #eee1d3}.tip b{display:block;font-size:13px;margin-bottom:4px}.tip span{font-size:12px;color:var(--muted);line-height:1.4}
+    footer{text-align:center;color:#927c69;font-size:12px;margin-top:26px}
+    @media(max-width:600px){.top{margin-bottom:34px}.pill{font-size:10px}.tips{grid-template-columns:1fr}.linkrow{flex-direction:column}.linkrow button{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div class="brand"><div class="cup">☕</div><span>CaféShare</span></div><div class="pill">TELEGRAM-POWERED SHARING</div></header>
+    <section class="hero"><div class="eyebrow">Simple • Fast • Shareable</div><h1>Your files,<br>one beautiful link.</h1><p class="sub">Mag-upload ng file at gumawa ng share link. Puwedeng i-download ng receiver sa browser nang hindi nag-i-install ng Telegram.</p></section>
+    <section class="panel">
+      <div class="drop" id="drop">
+        <div class="cloud">☁️</div><h2>Drop your file here</h2><p class="hint">o pumili ng file mula sa iyong device</p>
+        <label class="choose" for="file">＋ Choose a file</label><input id="file" type="file">
+        <div class="selected" id="selected"></div>
+      </div>
+      <div class="progress-wrap" id="progressWrap"><div class="progress" id="progress"></div></div>
+      <div class="status" id="status">Maximum upload: 4 MB bawat file sa kasalukuyang Vercel setup.</div>
+      <div style="text-align:center;margin-top:12px"><button id="upload" disabled>Upload & Create Link</button></div>
+      <div class="result" id="result"><h3>✓ Your share link is ready</h3><div id="fileInfo" class="hint"></div><div class="linkrow"><input id="shareUrl" readonly><button id="copy">Copy link</button></div></div>
+      <div class="tips"><div class="tip"><b>🔒 Private token</b><span>Nananatili sa Vercel environment variables ang bot token.</span></div><div class="tip"><b>🔗 Share anywhere</b><span>Browser link ang matatanggap ng iyong receiver.</span></div><div class="tip"><b>☕ Simple interface</b><span>Responsive sa Android at desktop.</span></div></div>
+    </section>
+    <footer>© CaféShare · Files are stored in your Telegram bot chat.</footer>
+  </main>
+<script>
+const fileInput=document.getElementById('file'),drop=document.getElementById('drop'),selected=document.getElementById('selected'),upload=document.getElementById('upload'),statusEl=document.getElementById('status'),progressWrap=document.getElementById('progressWrap'),progress=document.getElementById('progress'),result=document.getElementById('result');
+let chosen=null;
+function size(n){return n<1024*1024?(n/1024).toFixed(1)+' KB':(n/1024/1024).toFixed(2)+' MB'}
+function choose(f){if(!f)return;chosen=f;selected.style.display='block';selected.textContent='📄 '+f.name+' · '+size(f.size);upload.disabled=false;result.style.display='none';statusEl.textContent='Handa nang i-upload.'}
+fileInput.addEventListener('change',()=>choose(fileInput.files[0]));
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>choose(e.dataTransfer.files[0]));
+upload.addEventListener('click',()=>{
+ if(!chosen)return;
+ if(chosen.size>4*1024*1024){statusEl.textContent='Lampas sa 4 MB. Pumili ng mas maliit na file.';return}
+ upload.disabled=true;result.style.display='none';progressWrap.style.display='block';progress.style.width='8%';statusEl.textContent='Ina-upload sa Telegram…';
+ const data=new FormData();data.append('file',chosen);
+ const xhr=new XMLHttpRequest();xhr.open('POST','/api/upload');
+ xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.min(90,Math.round(e.loaded/e.total*90));progress.style.width=p+'%';statusEl.textContent='Uploading… '+Math.round(e.loaded/e.total*100)+'%'}};
+ xhr.onload=()=>{
+  let answer={};try{answer=JSON.parse(xhr.responseText)}catch{}
+  if(xhr.status>=200&&xhr.status<300&&answer.ok){progress.style.width='100%';statusEl.textContent='Tapos na!';document.getElementById('fileInfo').textContent=answer.name+' · '+size(answer.size);document.getElementById('shareUrl').value=answer.downloadUrl;result.style.display='block'}
+  else{statusEl.textContent=answer.error||'Hindi natuloy ang upload. Subukan ulit.';progress.style.width='0%'}
+  upload.disabled=false;
+ };
+ xhr.onerror=()=>{statusEl.textContent='Network error. Pakisubukan ulit.';upload.disabled=false};
+ xhr.send(data);
+});
+document.getElementById('copy').addEventListener('click',async()=>{const input=document.getElementById('shareUrl');try{await navigator.clipboard.writeText(input.value);document.getElementById('copy').textContent='Copied!'}catch{input.select();document.execCommand('copy');document.getElementById('copy').textContent='Copied!'}});
+</script>
+</body>
+</html>
